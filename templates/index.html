@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Math Lab — Interactive Student Learning Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">∑</div>
+      <div>
+        <div class="brand-title">Math Lab</div>
+        <div class="brand-sub">Interactive Learning Studio · School &amp; University</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span class="study-badge">9 Interactive Modules</span>
+      <button id="theme-toggle" class="alt icon-btn" type="button" title="Toggle color theme" aria-label="Toggle color theme">🌙</button>
+      <button id="kb-toggle" class="alt" type="button" onclick="toggleKeyboard()">⌨ Math Keys</button>
+    </div>
+  </div>
+</header>
+
+<div class="workspace">
+  <aside class="sidebar" aria-label="Learning modules">
+    <div class="sidebar-intro">
+      <div class="sidebar-kicker">Curriculum Modules</div>
+      <p>Pick a topic to experiment with live visualizations, worked examples, and step-by-step concepts.</p>
+    </div>
+    <nav>
+      <div class="nav-group">Visual &amp; Scientific</div>
+      <button data-t="graph"><span class="nav-ico">📈</span><span>Graph Plotter</span></button>
+      <button data-t="calc"><span class="nav-ico">🧮</span><span>Scientific Calculator</span></button>
+
+      <div class="nav-group">Number &amp; Algebra</div>
+      <button data-t="gcd"><span class="nav-ico">➗</span><span>GCD &amp; LCM</span></button>
+      <button data-t="prime"><span class="nav-ico">🔢</span><span>Prime Factors</span></button>
+      <button data-t="quad"><span class="nav-ico">⌒</span><span>Quadratic Solver</span></button>
+      <button data-t="frac"><span class="nav-ico">½</span><span>Fractions</span></button>
+
+      <div class="nav-group">Data &amp; Computing</div>
+      <button data-t="stats"><span class="nav-ico">📊</span><span>Statistics</span></button>
+      <button data-t="base"><span class="nav-ico">💻</span><span>Number Bases</span></button>
+
+      <div class="nav-group">Guided Study</div>
+      <button data-t="ai"><span class="nav-ico">✨</span><span>AI Math Tutor</span></button>
+    </nav>
+  </aside>
+
+  <main>
+    <section id="graph" hidden>
+      <div class="mod-head">
+        <span class="mod-tag">Algebra &amp; Calculus · Visual</span>
+        <h2>Function Graph Plotter</h2>
+        <p class="h">Compare up to three functions $y = f(x)$ on the same coordinate plane to spot intersections, roots, and asymptotes.</p>
+      </div>
+      <div class="examples">
+        <span class="ex-label">Try an example:</span>
+        <button type="button" class="chip" data-ex="graph" data-f1="sin(x)" data-f2="x^2/10" data-f3="" data-xmin="-10" data-xmax="10">Sine vs Parabola</button>
+        <button type="button" class="chip" data-ex="graph" data-f1="x^2 - 4" data-f2="2*x - 1" data-f3="" data-xmin="-5" data-xmax="5">Line &amp; Parabola</button>
+        <button type="button" class="chip" data-ex="graph" data-f1="cos(x)" data-f2="sin(2*x)" data-f3="" data-xmin="-6.28" data-xmax="6.28">Trig Waves</button>
+        <button type="button" class="chip" data-ex="graph" data-f1="1/x" data-f2="x" data-f3="" data-xmin="-6" data-xmax="6">Reciprocal &amp; Identity</button>
+      </div>
+      <div class="panel">
+        <div class="row grid-3">
+          <label class="field"><span>$y_1 =$</span><input id="f1" value="sin(x)" placeholder="e.g. sin(x)"></label>
+          <label class="field"><span>$y_2 =$</span><input id="f2" value="x^2/10" placeholder="optional"></label>
+          <label class="field"><span>$y_3 =$</span><input id="f3" placeholder="optional"></label>
+        </div>
+        <div class="row">
+          <label class="field compact"><span>$x_{\min}$</span><input id="xmin" value="-10"></label>
+          <label class="field compact"><span>$x_{\max}$</span><input id="xmax" value="10"></label>
+          <button class="go" onclick="showGraph()">Plot Graph</button>
+        </div>
+      </div>
+      <div id="gerr" class="bad"></div>
+      <div id="plot" class="plot-box"></div>
+      <div class="learn-card">
+        <div class="learn-title">💡 Study Tip: Reading a Function Graph</div>
+        <p>Where a curve crosses the $x$-axis ($y = 0$) gives its <strong>real roots</strong>. Where two curves $y_1$ and $y_2$ intersect satisfies $f_1(x) = f_2(x)$. Supported functions include <code>sin</code>, <code>cos</code>, <code>tan</code>, <code>sqrt</code>, <code>log</code>, <code>ln</code>, and <code>abs</code> (angles in radians).</p>
+      </div>
+    </section>
+
+    <section id="calc" hidden>
+      <div class="mod-head">
+        <span class="mod-tag">Foundations · Scientific</span>
+        <h2>Scientific Calculator</h2>
+        <p class="h">Evaluate arithmetic, powers, roots, logarithms, factorials, and trigonometry in degrees or radians.</p>
+      </div>
+      <div class="examples">
+        <span class="ex-label">Try an example:</span>
+        <button type="button" class="chip" data-ex="calc" data-val="sin(30) + cos(60)">$\sin(30^\circ)+\cos(60^\circ)$</button>
+        <button type="button" class="chip" data-ex="calc" data-val="(3 + 4)^2 / sqrt(49)">$(3+4)^2 / \sqrt{49}$</button>
+        <button type="button" class="chip" data-ex="calc" data-val="log(1000) + ln(e^2)">$\log(1000)+\ln(e^2)$</button>
+        <button type="button" class="chip" data-ex="calc" data-val="6!">Factorial $6!$</button>
+      </div>
+      <div class="panel">
+        <div class="row">
+          <input id="cin" style="flex:1" placeholder="Type an expression or tap keys below (e.g. 2*pi*sqrt(9))">
+          <button id="degbtn" class="alt" title="Switch between Degrees and Radians">DEG</button>
+          <button class="go" onclick="calc()">Calculate</button>
+        </div>
+      </div>
+      <div id="chist" class="history-list"></div>
+      <div class="learn-card">
+        <div class="learn-title">💡 Study Tip: Degrees vs. Radians &amp; Logs</div>
+        <p>Check the <strong>DEG / RAD</strong> toggle before trig calculations: $\pi\text{ rad} = 180^\circ$. Here <code>log(x)</code> is base $10$ ($\log_{10}$) while <code>ln(x)</code> is natural log ($\log_e$).</p>
+      </div>
+    </section>
+
+    <section id="gcd" hidden>
+      <div class="mod-head">
+        <span class="mod-tag">Number Theory · Divisibility</span>
+        <h2>GCD &amp; LCM Explorer</h2>
+        <p class="h">Find the Greatest Common Divisor and Least Common Multiple, with step-by-step Euclidean division for pairs.</p>
+      </div>
+      <div class="examples">
+        <span class="ex-label">Try an example:</span>
+        <button type="button" class="chip" data-ex="gcd" data-val="48, 180">48, 180</button>
+        <button type="button" class="chip" data-ex="gcd" data-val="1071, 462">1071, 462</button>
+        <button type="button" class="chip" data-ex="gcd" data-val="24, 36, 60">24, 36, 60</button>
+      </div>
+      <div class="panel">
+        <div class="row">
+          <input id="gin" style="flex:1" value="48, 180" placeholder="Enter whole numbers separated by commas">
+          <button class="go" onclick="doGcd()">Find GCD &amp; LCM</button>
+        </div>
+      </div>
+      <div id="gout" class="out"></div>
+      <div class="learn-card">
+        <div class="learn-title">💡 Key Concept: Euclidean Algorithm</div>
+        <p>For two positive integers $a$ and $b$, repeatedly divide $a = q \cdot b + r$. Since $\gcd(a, b) = \gcd(b, r)$, the last non-zero remainder is the GCD, and $\operatorname{lcm}(a, b) = \frac{|a \cdot b|}{\gcd(a, b)}$.</p>
+      </div>
+    </section>
+
+    <section id="prime" hidden>
+      <div class="mod-head">
+        <span class="mod-tag">Number Theory · Primes</span>
+        <h2>Prime Check &amp; Factorization</h2>
+        <p class="h">Test primality and decompose any integer from $2$ up to $10^{12}$ into its unique prime power product.</p>
+      </div>
+      <div class="examples">
+        <span class="ex-label">Try an example:</span>
+        <button type="button" class="chip" data-ex="prime" data-val="360">360</button>
+        <button type="button" class="chip" data-ex="prime" data-val="997">997 (Prime)</button>
+        <button type="button" class="chip" data-ex="prime" data-val="2024">2024</button>
+        <button type="button" class="chip" data-ex="prime" data-val="1024">1024</button>
+      </div>
+      <div class="panel">
+        <div class="row">
+          <input id="pin" value="360" style="flex:1" placeholder="Whole number (2 to 1,000,000,000,000)">
+          <button class="go" onclick="doPrime()">Factorize</button>
+        </div>
+      </div>
+      <div id="pout" class="out"></div>
+      <div class="learn-card">
+        <div class="learn-title">💡 Key Concept: Fundamental Theorem of Arithmetic</div>
+        <p>Every integer $n &gt; 1$ can be written uniquely (up to order) as a product of prime powers: $n = p_1^{e_1} \cdot p_2^{e_2} \cdots p_k^{e_k}$.</p>
+      </div>
+    </section>
+
+    <section id="quad" hidden>
+      <div class="mod-head">
+        <span class="mod-tag">Algebra · Parabolas</span>
+        <h2>Quadratic Equation Solver</h2>
+        <p class="h">Solve $ax^2 + bx + c = 0$, inspect the discriminant $D$, and locate the parabola's vertex.</p>
+      </div>
+      <div class="examples">
+        <span class="ex-label">Try an example:</span>
+        <button type="button" class="chip" data-ex="quad" data-a="1" data-b="-4" data-c="3">2 Real Roots ($D &gt; 0$)</button>
+        <button type="button" class="chip" data-ex="quad" data-a="1" data-b="-6" data-c="9">1 Repeated Root ($D = 0$)</button>
+        <button type="button" class="chip" data-ex="quad" data-a="1" data-b="2" data-c="5">Complex Roots ($D &lt; 0$)</button>
+      </div>
+      <div class="panel">
+        <div class="row">
+          <label class="field compact"><span>$a$</span><input id="qa" value="1"></label>
+          <label class="field compact"><span>$b$</span><input id="qb" value="-4"></label>
+          <label class="field compact"><span>$c$</span><input id="qc" value="3"></label>
+          <button class="go" onclick="doQuad()">Solve Equation</button>
+        </div>
+      </div>
+      <div id="qout" class="out"></div>
+      <div class="learn-card">
+        <div class="learn-title">💡 Key Concept: Quadratic Formula &amp; Discriminant</div>
+        <p>The roots are given by $$x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}$$ where $D = b^2 - 4ac$ tells the nature of roots ($D &gt; 0$: two real, $D = 0$: one repeated, $D &lt; 0$: complex conjugate). The vertex sits at $x_v = -\frac{b}{2a}$.</p>
+      </div>
+    </section>
+
+    <section id="frac" hidden>
+      <div class="mod-head">
+        <span class="mod-tag">Arithmetic · Ratios</span>
+        <h2>Fraction Simplifier</h2>
+        <p class="h">Reduce any fraction to lowest terms and convert it into a decimal, percentage, and mixed number.</p>
+      </div>
+      <div class="examples">
+        <span class="ex-label">Try an example:</span>
+        <button type="button" class="chip" data-ex="frac" data-n="84" data-d="36">84 / 36</button>
+        <button type="button" class="chip" data-ex="frac" data-n="45" data-d="120">45 / 120</button>
+        <button type="button" class="chip" data-ex="frac" data-n="-18" data-d="24">-18 / 24</button>
+      </div>
+      <div class="panel">
+        <div class="row">
+          <input id="fn" value="84" style="width:110px" aria-label="Numerator">
+          <span class="slash">/</span>
+          <input id="fd" value="36" style="width:110px" aria-label="Denominator">
+          <button class="go" onclick="doFrac()">Simplify</button>
+        </div>
+      </div>
+      <div id="fout" class="out"></div>
+      <div class="learn-card">
+        <div class="learn-title">💡 Key Concept: Reducing to Lowest Terms</div>
+        <p>Divide both numerator and denominator by their Greatest Common Divisor: $\frac{p}{q} = \frac{p / \gcd(p,q)}{q / \gcd(p,q)}$. When $|p| &gt; q$, it can also be written as a mixed number.</p>
+      </div>
+    </section>
+
+    <section id="stats" hidden>
+      <div class="mod-head">
+        <span class="mod-tag">Data Analysis · Descriptive</span>
+        <h2>Statistics Calculator</h2>
+        <p class="h">Analyze a dataset for central tendency (mean, median, mode) and spread (range and standard deviation).</p>
+      </div>
+      <div class="examples">
+        <span class="ex-label">Try an example:</span>
+        <button type="button" class="chip" data-ex="stats" data-val="4, 8, 15, 16, 23, 42, 8">Sample Set</button>
+        <button type="button" class="chip" data-ex="stats" data-val="72, 85, 90, 88, 95, 78, 90">Exam Scores</button>
+        <button type="button" class="chip" data-ex="stats" data-val="10, 12, 14, 16, 18">Uniform Spacing</button>
+      </div>
+      <div class="panel">
+        <div class="row">
+          <input id="stin" style="flex:1" value="4, 8, 15, 16, 23, 42, 8" placeholder="Comma-separated numbers">
+          <button class="go" onclick="doStats()">Analyze Data</button>
+        </div>
+      </div>
+      <div id="sout" class="out"></div>
+      <div class="learn-card">
+        <div class="learn-title">💡 Key Concept: Population vs. Sample Standard Deviation</div>
+        <p>The mean is $\bar{x} = \frac{1}{n}\sum_{i=1}^n x_i$. Population standard deviation divides squared deviations by $n$, while sample standard deviation uses Bessel's correction ($n - 1$): $s = \sqrt{\frac{1}{n-1}\sum (x_i - \bar{x})^2}$.</p>
+      </div>
+    </section>
+
+    <section id="base" hidden>
+      <div class="mod-head">
+        <span class="mod-tag">Computer Science · Numeral Systems</span>
+        <h2>Number Base Converter</h2>
+        <p class="h">Translate integers instantaneously between Decimal (base 10), Binary (base 2), Octal (base 8), and Hexadecimal (base 16).</p>
+      </div>
+      <div class="examples">
+        <span class="ex-label">Try an example:</span>
+        <button type="button" class="chip" data-ex="base" data-val="255" data-base="10">255 (Dec)</button>
+        <button type="button" class="chip" data-ex="base" data-val="101101" data-base="2">101101 (Bin)</button>
+        <button type="button" class="chip" data-ex="base" data-val="FF" data-base="16">FF (Hex)</button>
+        <button type="button" class="chip" data-ex="base" data-val="777" data-base="8">777 (Oct)</button>
+      </div>
+      <div class="panel">
+        <div class="row">
+          <input id="bin" value="255" style="flex:1" placeholder="Enter value">
+          <select id="bfrom" aria-label="Input base">
+            <option value="10">Decimal (Base 10)</option>
+            <option value="2">Binary (Base 2)</option>
+            <option value="8">Octal (Base 8)</option>
+            <option value="16">Hexadecimal (Base 16)</option>
+          </select>
+          <button class="go" onclick="doBase()">Convert</button>
+        </div>
+      </div>
+      <div id="bout" class="out"></div>
+      <div class="learn-card">
+        <div class="learn-title">💡 Key Concept: Positional Notation</div>
+        <p>In base $b$, each digit at position $k$ represents $d_k \cdot b^k$. Notice how $16 = 2^4$ and $8 = 2^3$, so every hex digit maps cleanly to $4$ binary bits and every octal digit maps to $3$ bits.</p>
+      </div>
+    </section>
+
+    <section id="ai" hidden>
+      <div class="mod-head">
+        <span class="mod-tag">Guided Study · Step-by-Step</span>
+        <h2>AI Math Tutor</h2>
+        <p class="h">Ask for hints, conceptual explanations, calculus steps, or function graphs. Your tutor guides you step by step.</p>
+      </div>
+      <div class="examples">
+        <span class="ex-label">Try asking:</span>
+        <button type="button" class="chip" data-ex="ai" data-q="How do I find the minimum of x^2 - 4x + 3?">Minimum of $x^2 - 4x + 3$</button>
+        <button type="button" class="chip" data-ex="ai" data-q="Show me the graph of sin(x) and explain its period and amplitude.">Explain &amp; plot $\sin(x)$</button>
+        <button type="button" class="chip" data-ex="ai" data-q="Walk me through finding the derivative of 3x^3 - 5x + 2.">Derivative step-by-step</button>
+      </div>
+      <div id="chat"></div>
+      <div class="row">
+        <input id="qin" style="flex:1" placeholder="Ask a math question, e.g. How do I integrate x * e^x?">
+        <button class="go" onclick="ask()">Ask Tutor</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="kb" class="kb" data-mode="calc">
+  <div class="kbwrap">
+    <div class="kbbar">
+      <span class="kbtitle">Math Keypad</span>
+      <div class="kbactions">
+        <button id="kbhide" class="alt" type="button">Hide ⌄</button>
+        <button id="kbgo" class="go" type="button">Go</button>
+      </div>
+    </div>
+    <div class="kbkeys"><div class="sci"></div><div class="pad"></div><div class="hexrow"></div></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
